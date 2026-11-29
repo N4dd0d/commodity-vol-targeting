@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+data/
+results/**/*.parquet
+results/**/*.csv.gz
+results/**/*.log
+results/**/fits.pkl
+cache/
