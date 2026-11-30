@@ -102,9 +102,7 @@ backward recursion over a grid of jump probabilities. Here `h_k` is the variance
 variance multiplier of the jump mixture at that day's jump probability. The recursion integrates over tomorrow's shock
 numerically. The test suite checks it against Monte Carlo simulation. In one of the self-exciting ARJI test cases the
 simpler first-order approximation (expected jump probability in place of its distribution) understates the 10-day
-variance by almost 40%. The likelihood code is the one of commodity-aftershocks, with
-one correction: the variance update uses the demeaned return. The earlier filter shifted it a second time by
-`pi * m * sqrt(h)`.
+variance by almost 40%. The likelihood code is the one of commodity-aftershocks.
 
 ### Portfolios
 
