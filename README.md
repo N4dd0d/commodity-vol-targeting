@@ -3,7 +3,7 @@
 Volatility targeting sizes every position by the inverse of its forecast volatility. The forecast is usually a
 simple exponentially weighted moving average (EWMA) of squared returns. Better forecasts exist: GJR-GARCH reacts
 faster and mean-reverts, and jump GARCH models with a separate jump channel (from the
-[commodity-aftershocks](https://github.com/N4dd0d/commodity-aftershocks) project) know that a one-day jump raises
+[commodity-aftershocks](https://github.com/piotr-malysz/commodity-aftershocks) project) know that a one-day jump raises
 volatility less persistently than ordinary news. This project asks whether those better forecasts pay off where they
 are actually used, in the sizing of a portfolio:
 
