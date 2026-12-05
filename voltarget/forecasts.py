@@ -18,11 +18,12 @@ from . import models
 
 HORIZONS = (1, 5, 21, 63)
 GARCH = ("gjr_t", "jump_split", "arji_split")
-FORECASTERS = ("static", "ewma_slow", "ewma_fast") + GARCH
+FORECASTERS = ("static", "ewma_slow", "ewma_fast", "ewma_down") + GARCH
 LABELS = {
     "static": "Static (no timing)",
     "ewma_slow": "EWMA 60d",
     "ewma_fast": "EWMA 0.94",
+    "ewma_down": "Downside EWMA 60d",
     "gjr_t": "GJR-GARCH-t",
     "jump_split": "Jump GARCH (split)",
     "arji_split": "ARJI (split)",
@@ -54,12 +55,23 @@ def ewma_variance(r: pd.Series, alpha: float, min_periods: int = 60) -> pd.Serie
     return (r * r).ewm(alpha=alpha, adjust=False, min_periods=min_periods).mean()
 
 
+def downside_variance(r: pd.Series, alpha: float, min_periods: int = 60) -> pd.Series:
+    """Twice the EWMA of squared negative returns: downside semivariance on the scale of total variance.
+
+    The volatility-managed portfolios of Wang and Yan (2021) scale by downside rather than total volatility; the factor
+    two makes the two forecasts equal on average when returns are symmetric.
+    """
+    neg = r.clip(upper=0.0)
+    return 2.0 * (neg * neg).ewm(alpha=alpha, adjust=False, min_periods=min_periods).mean()
+
+
 def simple_forecasts(r: pd.Series, cfg: Settings) -> pd.DataFrame:
     out = {}
     flat = {
         "static": (r * r).expanding(min_periods=cfg.static_min).mean(),
         "ewma_slow": ewma_variance(r, 1.0 / (1.0 + cfg.ewma_slow_com)),
         "ewma_fast": ewma_variance(r, 1.0 - cfg.ewma_fast_lambda),
+        "ewma_down": downside_variance(r, 1.0 / (1.0 + cfg.ewma_slow_com)),
     }
     for name, v in flat.items():
         for h in HORIZONS:

@@ -61,3 +61,16 @@ def test_fit_recovers_gjr_persistence():
     f = models.fit(x, "gjr_t")
     est = f.params["alpha"] + 0.5 * f.params["gamma"] + f.params["beta"]
     assert est == pytest.approx(0.98, abs=0.03)
+
+
+def test_downside_variance_matches_total_variance_for_symmetric_returns():
+    import numpy as np
+    import pandas as pd
+
+    from voltarget.forecasts import downside_variance, ewma_variance
+
+    r = pd.Series(np.random.default_rng(1).standard_normal(200_000) * 0.01)
+    down = downside_variance(r, 1 / 61).iloc[1000:].mean()
+    total = ewma_variance(r, 1 / 61).iloc[1000:].mean()
+    assert abs(down / total - 1) < 0.02
+    assert downside_variance(pd.Series([0.01] * 100), 1 / 61).iloc[-1] == 0.0

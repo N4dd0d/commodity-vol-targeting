@@ -235,7 +235,7 @@ def figures(bts: dict, curve: pd.DataFrame, paths: dict, events: pd.DataFrame, c
                 if m == "static":
                     ax.axhline(p.sharpe.iloc[0], color=plotting.COLORS[m], linewidth=1.0, linestyle="--", label=LABELS[m])
                     continue
-                hl = {"ewma_slow": np.log(0.5) / np.log(60 / 61), "ewma_fast": np.log(0.5) / np.log(0.94)}.get(m)
+                hl = {"ewma_slow": np.log(0.5) / np.log(60 / 61), "ewma_fast": np.log(0.5) / np.log(0.94), "ewma_down": np.log(0.5) / np.log(60 / 61)}.get(m)
                 if hl is None:
                     hl = float(speed.loc[speed.model == m, "half_life"].iloc[0])
                 ax.scatter([hl], [p.sharpe.iloc[0]], s=60, color=plotting.COLORS[m], edgecolor="white", linewidth=1.5, zorder=3, label=LABELS[m])

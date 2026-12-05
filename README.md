@@ -9,8 +9,8 @@ are actually used, in the sizing of a portfolio:
 
 - **Portfolios:** a time-series momentum (trend) portfolio and a long-only portfolio of 33 commodity futures, both
   targeting volatility per market, rebalanced daily, weekly or monthly, 1995 to July 2026, out of sample.
-- **Forecasts compared:** six forecasts, each judged by forecast accuracy and by the Sharpe ratio, drawdowns,
-  turnover and costs of the portfolio it sizes. One of the six is a static, no-timing baseline.
+- **Forecasts compared:** seven forecasts, each judged by forecast accuracy and by the Sharpe ratio, drawdowns,
+  turnover and costs of the portfolio it sizes. One of the seven is a static, no-timing baseline; the downside forecast was added after the first results.
 - **After shocks:** the behaviour of each forecast is studied in detail after 450 large shocks.
 
 **Answer in one paragraph.** The GARCH family forecasts volatility better than the EWMA used in practice: QLIKE loss
@@ -25,12 +25,25 @@ Timing does halve the volatility of volatility and soften the worst month. For a
 fast, jump-aware forecasts for risk limits and stress monitoring, where accuracy after shocks matters, and size trend
 positions with a slow estimator.
 
+**A seventh forecast makes the same point from the other side.** Sizing by downside volatility (Wang and Yan 2021),
+added after the literature review, is a *worse* forecast of total variance than the 60-day EWMA with the same speed
+(QLIKE 2.8% higher at one day, DM t = -8.8) and yet a *better* sizing rule: the net Sharpe ratio of the trend
+portfolio rises from 0.66 to 0.70 with daily rebalancing (p = 0.04, HAC; 0.03 bootstrap) and from 0.64 to 0.68 with
+weekly rebalancing (p = 0.09), and long-only from 0.29 to 0.34 (daily, p = 0.004) and 0.29 to 0.32 (weekly, p = 0.04),
+level with not timing at all. Monthly rebalancing gives the same sign without significance. The gain comes with
+higher skewness, not lower drawdowns. Downside volatility partly forecasts returns, not only risk, which is why a
+loss function on variance misses it.
+
 ## What the literature says, and what is left open
 
 - **Volatility-managed portfolios.** Moreira and Muir (2017) scale factor portfolios by the inverse of last month's
   realized variance and find large alphas. Cederburg, O'Doherty, Wang and Yan (2020) show that, implemented in real
   time, most of these strategies do not beat the unmanaged portfolio. Barroso and Detzel (2021) show that transaction
-  costs remove the benefit for most factors.
+  costs remove the benefit for most factors. Liu, Tang and Zhou (2019) show that the Moreira-Muir strategy uses a
+  scaling constant estimated over the whole sample, a look-ahead bias; after correcting it, drawdowns of 68-93% make
+  the strategy hard to implement. The forecasts here use no such constant (the ex-post 10% scaling below leaves Sharpe
+  ratios unchanged). Wang and Yan (2021) scale by downside instead of total volatility and find that these portfolios
+  do significantly better than total-volatility-managed ones in real time.
 - **Volatility targeting by asset class.** Harvey, Hoyle, Korgaonkar, Rattray, Sargaison and Van Hemert (2018), using
   60+ assets, find that volatility targeting raises Sharpe ratios for equities and credit but not for bonds,
   currencies or commodities. In every asset class it reduces extreme returns and the volatility of volatility.
@@ -82,6 +95,7 @@ Every forecast is made at the close of day `t` with data up to `t`. It is the av
 | Static (no timing) | expanding-window mean of squared returns | none |
 | EWMA 60d | EWMA of squared returns, centre of mass 60 days (Moskowitz, Ooi and Pedersen 2012) | half-life 42 days |
 | EWMA 0.94 | RiskMetrics, `lambda = 0.94` | half-life 11 days |
+| Downside EWMA 60d | twice the EWMA of squared negative returns, centre of mass 60 days (Wang and Yan 2021); added after the first results | half-life 42 days, falling days only |
 | GJR-GARCH-t | GJR-GARCH(1,1) with Student-t shocks | as an EWMA with half-life 10 days (median) |
 | Jump GARCH (split) | normal-mixture jump GARCH; jumps feed a separate variance channel with its own persistence | 12 days |
 | ARJI (split) | the same with a self-exciting jump probability (Chan and Maheu 2002) | 14 days |
@@ -113,7 +127,7 @@ w_i,t = s_i,t * 40% / sigma_i,t / N_t
 - `s` is +1 (long-only) or the sign of the past 252-day return (trend).
 - `sigma` is the annualized forecast for the holding period, floored at 25% of the static volatility. The floor
   binds on fewer than 0.1% of market-days.
-- `N_t` is the number of markets for which every model has a forecast, so all six portfolios trade the same universe.
+- `N_t` is the number of markets for which every model has a forecast, so all seven portfolios trade the same universe.
 
 Positions are set at the close of the last trading day of each period and held until the next rebalance.
 
@@ -283,6 +297,8 @@ Return over each window of the trend portfolio, weekly, net, at 10% volatility (
    - size with a slow estimator and use the jump model only as a fast risk overlay that acts when realized risk is far
      above target;
    - conditional volatility targeting (Bongaerts, Kang and van Dijk 2020);
+   - downside sizing in a trend book with a cost-aware, slower downside estimator, and a test of whether its gain is
+     return timing (the sign of the next week's return) rather than risk control;
    - portfolio-level targeting with a covariance forecast.
 
 ## Limitations
@@ -333,7 +349,11 @@ All tables are in `results/summary.md` and the CSV files next to it.
 
 ## References
 
+- Liu F., Tang X., Zhou G. (2019), Volatility-managed portfolio: does it really work?, Journal of Portfolio Management
+  46(1), 38-51.
 - Moreira A., Muir T. (2017), Volatility-managed portfolios, Journal of Finance 72(4), 1611-1644.
+- Wang F., Yan X. S. (2021), Downside risk and the performance of volatility-managed portfolios, Journal of Banking
+  and Finance 131, 106198.
 - Cederburg S., O'Doherty M. S., Wang F., Yan X. S. (2020), On the performance of volatility-managed portfolios,
   Journal of Financial Economics 138(1), 95-117.
 - Barroso P., Detzel A. (2021), Do limits to arbitrage explain the benefits of volatility-managed portfolios?, Journal
