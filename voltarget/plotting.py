@@ -11,6 +11,7 @@ COLORS = {
     "static": "#8a8a8a",
     "ewma_slow": "#257de0",
     "ewma_fast": "#f47230",
+    "ewma_down": "#6c5ce7",
     "gjr_t": "#00b894",
     "jump_split": "#f2a600",
     "arji_split": "#ee7fac",
